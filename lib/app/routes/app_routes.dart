@@ -1,0 +1,6 @@
+abstract class Routes {
+  static const splash = '/splash';
+  static const welcome = '/welcome';
+  static const onboarding = '/onboarding';
+  static const home = '/home';
+}
