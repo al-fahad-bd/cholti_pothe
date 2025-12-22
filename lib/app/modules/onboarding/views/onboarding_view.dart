@@ -6,9 +6,9 @@ import '../controllers/onboarding_controller.dart';
 class OnboardingView extends GetView<OnboardingController> {
   const OnboardingView({super.key});
 
-  static const Color backgroundColor = Color(0xFF1B1210);
-  static const Color accentColor = Color(0xFFD4874A);
-  static const Color cardColor = Color(0xFF2A2220);
+  static const Color backgroundColor = Color(0xFF0D1B0D);
+  static const Color accentColor = Color(0xFF2ECC71);
+  static const Color cardColor = Color(0xFF1E351E);
 
   @override
   Widget build(BuildContext context) {
