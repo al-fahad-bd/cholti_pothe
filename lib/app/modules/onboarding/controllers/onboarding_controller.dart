@@ -25,7 +25,7 @@ class OnboardingController extends GetxController {
   }
 
   void skip() {
-    Get.offAllNamed(Routes.home);
+    Get.offAllNamed(Routes.dashboard);
   }
 
   Future<void> requestLocationAndProceed() async {
@@ -51,15 +51,15 @@ class OnboardingController extends GetxController {
         debugPrint('❌ Location permission denied');
       }
 
-      Get.offAllNamed(Routes.home);
+      Get.offAllNamed(Routes.dashboard);
     } catch (e) {
       debugPrint('⚠️ Error getting location: $e');
-      Get.offAllNamed(Routes.home);
+      Get.offAllNamed(Routes.dashboard);
     }
   }
 
   void skipLocation() {
-    Get.offAllNamed(Routes.home);
+    Get.offAllNamed(Routes.dashboard);
   }
 
   @override

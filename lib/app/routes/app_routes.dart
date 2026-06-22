@@ -3,4 +3,5 @@ abstract class Routes {
   static const welcome = '/welcome';
   static const onboarding = '/onboarding';
   static const home = '/home';
+  static const dashboard = '/dashboard';
 }
