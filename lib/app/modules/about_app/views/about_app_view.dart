@@ -994,12 +994,12 @@ class _AppWalkthroughPlayerState extends State<_AppWalkthroughPlayer> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.skip_previous_rounded,
-                      color: Colors.white,
+                      color: _currentStep == 0 ? Colors.white38 : Colors.white,
                       size: 28,
                     ),
-                    onPressed: _prevStep,
+                    onPressed: _currentStep == 0 ? null : _prevStep,
                   ),
                   const SizedBox(width: 12),
                   CircleAvatar(
@@ -1068,38 +1068,42 @@ class _RadarRippleState extends State<_RadarRipple>
       builder: (context, child) {
         final double r1 = _controller.value;
         final double r2 = (r1 + 0.5) % 1.0;
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            Opacity(
-              opacity: (1.0 - r1) * 0.4,
-              child: Container(
-                width: r1 * 120,
-                height: r1 * 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFF2ECC71),
-                    width: 1.5,
+        return SizedBox(
+          width: 120,
+          height: 120,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Opacity(
+                opacity: (1.0 - r1) * 0.4,
+                child: Container(
+                  width: r1 * 120,
+                  height: r1 * 120,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: const Color(0xFF2ECC71),
+                      width: 1.5,
+                    ),
                   ),
                 ),
               ),
-            ),
-            Opacity(
-              opacity: (1.0 - r2) * 0.4,
-              child: Container(
-                width: r2 * 120,
-                height: r2 * 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFF2ECC71),
-                    width: 1.5,
+              Opacity(
+                opacity: (1.0 - r2) * 0.4,
+                child: Container(
+                  width: r2 * 120,
+                  height: r2 * 120,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: const Color(0xFF2ECC71),
+                      width: 1.5,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
@@ -1172,45 +1176,62 @@ class _BouncingMarkerState extends State<_BouncingMarker>
             opacity: _controller.value.clamp(0.0, 1.0),
             child: Transform.scale(
               scale: scale,
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (widget.highlighted)
-                    Container(
-                      width: 50,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0xFF2ECC71).withValues(alpha: 0.25),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.8),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                        color: const Color(0xFF2ECC71),
+                        width: 0.5,
                       ),
                     ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.8),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: const Color(0xFF2ECC71),
-                            width: 0.5,
-                          ),
-                        ),
-                        child: Text(
-                          widget.title,
-                          style: GoogleFonts.hindSiliguri(
-                            color: Colors.white,
-                            fontSize: 8,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                    child: Text(
+                      widget.title,
+                      style: GoogleFonts.hindSiliguri(
+                        color: Colors.white,
+                        fontSize: 8,
+                        fontWeight: FontWeight.bold,
                       ),
-                      const SizedBox(height: 2),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Stack(
+                    alignment: Alignment.center,
+                    clipBehavior: Clip.none,
+                    children: [
+                      if (widget.highlighted)
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(
+                              0xFF2ECC71,
+                            ).withValues(alpha: 0.2),
+                            border: Border.all(
+                              color: const Color(
+                                0xFF2ECC71,
+                              ).withValues(alpha: 0.5),
+                              width: 1.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(
+                                  0xFF2ECC71,
+                                ).withValues(alpha: 0.3),
+                                blurRadius: 8,
+                                spreadRadius: 2,
+                              ),
+                            ],
+                          ),
+                        ),
                       const Icon(
                         Icons.location_on_rounded,
                         color: Color(0xFF2ECC71),
