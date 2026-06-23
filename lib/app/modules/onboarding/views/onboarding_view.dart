@@ -94,30 +94,9 @@ class OnboardingView extends GetView<OnboardingController> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Placeholder illustration - walking in city
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          accentColor.withValues(alpha: 0.3),
-                          backgroundColor,
-                        ],
-                      ),
-                    ),
-                  ),
-                  Center(
-                    child: Icon(
-                      Icons.directions_walk,
-                      size: 120,
-                      color: accentColor.withValues(alpha: 0.5),
-                    ),
-                  ),
-                ],
+              child: Image.asset(
+                'assets/images/onboarding/onboarding_1.png',
+                fit: BoxFit.cover,
               ),
             ),
           ),
@@ -142,8 +121,8 @@ class OnboardingView extends GetView<OnboardingController> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Walk through the city and let Cholti Pothe tell you the stories hidden in plain sight. Audio stories trigger automatically as you explore.',
-                  style: GoogleFonts.poppins(
+                  'শহরের পথে পথে ঘুরে বেড়ান আর \'চলতি পথে\' আপনাকে শোনাবে চোখের আড়ালে লুকিয়ে থাকা সব গল্প। আপনার ভ্রমণের সাথে সাথেই স্বয়ংক্রিয়ভাবে অডিও গল্পগুলো বেজে উঠবে।',
+                  style: GoogleFonts.hindSiliguri(
                     color: Colors.white60,
                     fontSize: 14,
                     height: 1.5,
@@ -170,6 +149,16 @@ class OnboardingView extends GetView<OnboardingController> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Image.asset(
+                'assets/images/onboarding/onboarding_2.png',
+                height: 200,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(height: 24),
             Text(
               'আপনার চারপাশের',
               style: GoogleFonts.hindSiliguri(
@@ -229,26 +218,14 @@ class OnboardingView extends GetView<OnboardingController> {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          // Location Icon with Map Background
-          Container(
-            width: 240,
-            height: 240,
-            decoration: BoxDecoration(
-              color: cardColor,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white12),
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Map grid pattern
-                CustomPaint(
-                  size: const Size(240, 240),
-                  painter: MapGridPainter(),
-                ),
-                // Location pin
-                Icon(Icons.location_on, size: 80, color: accentColor),
-              ],
+          // Location Image
+          ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Image.asset(
+              'assets/images/onboarding/onboarding_3.png',
+              width: 240,
+              height: 240,
+              fit: BoxFit.cover,
             ),
           ),
           const SizedBox(height: 16),

@@ -345,7 +345,7 @@ class _DemoCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Container(
-              height: 160,
+              height: 340,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
                 image: const DecorationImage(
@@ -375,13 +375,13 @@ class _DemoCard extends StatelessWidget {
                       width: 58,
                       height: 58,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.95),
+                        color: Colors.white.withValues(alpha: 0.65),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.play_arrow_rounded,
                         color: Color(0xFF0D1B0D),
-                        size: 34,
+                        size: 44,
                       ),
                     ),
                   ),
