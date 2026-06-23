@@ -15,6 +15,6 @@ class WelcomeController extends GetxController {
   }
 
   void openAboutApp() {
-    // Navigate to about screen or show dialog
+    Get.toNamed(Routes.aboutApp);
   }
 }

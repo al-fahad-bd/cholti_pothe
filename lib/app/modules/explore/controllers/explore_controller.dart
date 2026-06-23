@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_compass/flutter_compass.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -9,10 +10,12 @@ class ExploreController extends GetxController {
   final searchQuery = ''.obs;
   final mapController = MapController();
   final userLocation = Rxn<LatLng>();
+  final userHeading = Rxn<double>();
   final isLocating = false.obs;
 
   StreamSubscription<Position>? _positionSubscription;
-  static const double _followZoom = 17;
+  StreamSubscription<CompassEvent>? _compassSubscription;
+  static const double _followZoom = 18;
 
   void onSearchChanged(String value) {
     searchQuery.value = value;
@@ -22,6 +25,7 @@ class ExploreController extends GetxController {
   void onInit() {
     super.onInit();
     _initializeLocationTracking();
+    _initializeCompassTracking();
   }
 
   Future<void> _initializeLocationTracking() async {
@@ -46,6 +50,7 @@ class ExploreController extends GetxController {
       ),
     ).listen((position) {
       userLocation.value = LatLng(position.latitude, position.longitude);
+      _updateHeadingFromGps(position.heading);
     });
   }
 
@@ -74,9 +79,38 @@ class ExploreController extends GetxController {
     }
   }
 
+  void _initializeCompassTracking() {
+    _compassSubscription = FlutterCompass.events?.listen((event) {
+      _updateHeadingFromCompass(event.heading);
+    });
+  }
+
+  void _updateHeadingFromCompass(double? rawHeading) {
+    final normalized = _normalizeHeading(rawHeading);
+    if (normalized != null) {
+      userHeading.value = normalized;
+    }
+  }
+
+  void _updateHeadingFromGps(double rawHeading) {
+    // GPS heading gives a useful fallback when compass is unavailable.
+    final normalized = _normalizeHeading(rawHeading);
+    if (normalized != null) {
+      userHeading.value = normalized;
+    }
+  }
+
+  double? _normalizeHeading(double? heading) {
+    if (heading == null || heading.isNaN || !heading.isFinite) return null;
+    var value = heading % 360;
+    if (value < 0) value += 360;
+    return value;
+  }
+
   @override
   void onClose() {
     _positionSubscription?.cancel();
+    _compassSubscription?.cancel();
     super.onClose();
   }
 }

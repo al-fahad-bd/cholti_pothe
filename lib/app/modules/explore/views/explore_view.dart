@@ -24,7 +24,7 @@ class ExploreView extends GetView<ExploreController> {
             mapController: controller.mapController,
             options: const MapOptions(
               initialCenter: _dhakaCenter,
-              initialZoom: 14.8,
+              initialZoom: 15.8,
               minZoom: 3,
               maxZoom: 19,
             ),
@@ -48,19 +48,12 @@ class ExploreView extends GetView<ExploreController> {
                   if (controller.userLocation.value != null)
                     Marker(
                       point: controller.userLocation.value!,
-                      width: 46,
-                      height: 46,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFF2D9CDB).withValues(alpha: 0.25),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Icons.my_location,
-                            color: Color(0xFF2D9CDB),
-                            size: 22,
-                          ),
+                      width: 80,
+                      height: 80,
+                      rotate: false,
+                      child: Obx(
+                        () => _UserLocationMarker(
+                          heading: controller.userHeading.value,
                         ),
                       ),
                     ),
@@ -212,4 +205,121 @@ class ExploreView extends GetView<ExploreController> {
       ],
     );
   }
+}
+
+class _UserLocationMarker extends StatelessWidget {
+  final double? heading;
+
+  const _UserLocationMarker({this.heading});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        if (heading != null)
+          Transform.rotate(
+            angle: heading! * (3.141592653589793 / 180),
+            child: SizedBox(
+              width: 80,
+              height: 80,
+              child: CustomPaint(
+                painter: _HeadingBeamPainter(),
+              ),
+            ),
+          ),
+        const _LocationPulseRing(),
+        Container(
+          width: 18,
+          height: 18,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0xFF2D9CDB),
+            border: Border.all(
+              color: Colors.white,
+              width: 2.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.2),
+                blurRadius: 4,
+                offset: const Offset(0, 1.5),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LocationPulseRing extends StatefulWidget {
+  const _LocationPulseRing();
+
+  @override
+  State<_LocationPulseRing> createState() => _LocationPulseRingState();
+}
+
+class _LocationPulseRingState extends State<_LocationPulseRing>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Container(
+          width: 18 + (30 * _controller.value),
+          height: 18 + (30 * _controller.value),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0xFF2D9CDB).withValues(alpha: 0.25 * (1.0 - _controller.value)),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HeadingBeamPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..style = PaintingStyle.fill;
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2;
+
+    const sweepAngle = 60.0 * (3.141592653589793 / 180.0);
+    const startAngle = -90.0 * (3.141592653589793 / 180.0) - (sweepAngle / 2);
+
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    paint.shader = RadialGradient(
+      colors: [
+        const Color(0xFF2D9CDB).withValues(alpha: 0.40),
+        const Color(0xFF2D9CDB).withValues(alpha: 0.15),
+        const Color(0xFF2D9CDB).withValues(alpha: 0.0),
+      ],
+      stops: const [0.0, 0.5, 1.0],
+    ).createShader(rect);
+
+    canvas.drawArc(rect, startAngle, sweepAngle, true, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

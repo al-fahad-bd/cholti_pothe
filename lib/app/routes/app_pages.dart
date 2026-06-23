@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import '../modules/about_app/bindings/about_app_binding.dart';
+import '../modules/about_app/views/about_app_view.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
@@ -24,6 +26,11 @@ class AppPages {
       name: Routes.welcome,
       page: () => const WelcomeView(),
       binding: WelcomeBinding(),
+    ),
+    GetPage(
+      name: Routes.aboutApp,
+      page: () => const AboutAppView(),
+      binding: AboutAppBinding(),
     ),
     GetPage(
       name: Routes.onboarding,
