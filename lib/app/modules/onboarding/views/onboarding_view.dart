@@ -145,7 +145,7 @@ class OnboardingView extends GetView<OnboardingController> {
   Widget _buildPage2(BuildContext context) {
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -153,7 +153,7 @@ class OnboardingView extends GetView<OnboardingController> {
               borderRadius: BorderRadius.circular(24),
               child: Image.asset(
                 'assets/images/onboarding/onboarding_2.png',
-                height: 200,
+                height: 240,
                 width: double.infinity,
                 fit: BoxFit.cover,
               ),
@@ -163,7 +163,7 @@ class OnboardingView extends GetView<OnboardingController> {
               'আপনার চারপাশের',
               style: GoogleFonts.hindSiliguri(
                 color: Colors.white,
-                fontSize: 32,
+                fontSize: 28,
                 fontWeight: FontWeight.bold,
                 height: 1.2,
               ),
@@ -172,7 +172,7 @@ class OnboardingView extends GetView<OnboardingController> {
               'ইতিহাস জানুন',
               style: GoogleFonts.hindSiliguri(
                 color: accentColor,
-                fontSize: 32,
+                fontSize: 28,
                 fontWeight: FontWeight.bold,
                 height: 1.2,
               ),
@@ -185,20 +185,20 @@ class OnboardingView extends GetView<OnboardingController> {
                 fontSize: 14,
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 16),
             // Feature Cards
             _buildFeatureCard(
               Icons.location_on,
               'রিয়েল-টাইম সন্ধান',
               'ঐতিহাসিক স্থানের কাছাকাছি গেলেই পাবেন স্বয়ংক্রিয় নোটিফিকেশন।',
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             _buildFeatureCard(
               Icons.headphones,
               'অডিও গাইড',
               'হাঁটার সময় শুনুন সেই স্থানের ইমার্সিভ অডিও গল্প।',
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             _buildFeatureCard(
               Icons.compare,
               'অতীত ও বর্তমান',
@@ -345,7 +345,7 @@ class OnboardingView extends GetView<OnboardingController> {
 
   Widget _buildFeatureCard(IconData icon, String title, String description) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(16),
