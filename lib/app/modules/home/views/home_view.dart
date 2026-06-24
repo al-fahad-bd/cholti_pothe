@@ -10,10 +10,26 @@ class HomeView extends GetView<HomeController> {
   static const Color accentColor = Color(0xFF2ECC71);
   static const Color cardColor = Color(0xFF1E351E);
 
+  String _getTimeBasedGreeting() {
+    final hour = DateTime.now().hour;
+
+    if (hour >= 5 && hour < 12) {
+      return 'শুভ সকাল';
+    }
+    if (hour >= 12 && hour < 17) {
+      return 'শুভ দুপুর';
+    }
+    if (hour >= 17 && hour < 20) {
+      return 'শুভ সন্ধ্যা';
+    }
+    return 'শুভ রাত্রি';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent, // Inherits parent dashboard background
+      backgroundColor:
+          Colors.transparent, // Inherits parent dashboard background
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Padding(
@@ -91,6 +107,8 @@ class HomeView extends GetView<HomeController> {
   }
 
   Widget _buildHeader() {
+    final greeting = _getTimeBasedGreeting();
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -98,7 +116,7 @@ class HomeView extends GetView<HomeController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'শুভ সকাল, সাকিব!',
+              '$greeting, সাকিব!',
               style: GoogleFonts.hindSiliguri(
                 color: Colors.white,
                 fontSize: 22,
@@ -118,11 +136,13 @@ class HomeView extends GetView<HomeController> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  'লালবাগ, ঢাকা',
-                  style: GoogleFonts.hindSiliguri(
-                    color: Colors.white60,
-                    fontSize: 13,
+                Obx(
+                  () => Text(
+                    controller.currentLocationLabel.value,
+                    style: GoogleFonts.hindSiliguri(
+                      color: Colors.white60,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ],
@@ -155,10 +175,7 @@ class HomeView extends GetView<HomeController> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF2ECC71),
-            Color(0xFF1E8449),
-          ],
+          colors: [Color(0xFF2ECC71), Color(0xFF1E8449)],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
@@ -371,7 +388,10 @@ class HomeView extends GetView<HomeController> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: accentColor.withValues(alpha: 0.8),
                       borderRadius: BorderRadius.circular(6),
@@ -396,7 +416,11 @@ class HomeView extends GetView<HomeController> {
                   ),
                   Row(
                     children: [
-                      const Icon(Icons.location_on, color: Colors.white54, size: 12),
+                      const Icon(
+                        Icons.location_on,
+                        color: Colors.white54,
+                        size: 12,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         item['location']!,
@@ -453,7 +477,11 @@ class HomeView extends GetView<HomeController> {
                   color: accentColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.explore_outlined, color: accentColor, size: 24),
+                child: const Icon(
+                  Icons.explore_outlined,
+                  color: accentColor,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -493,7 +521,11 @@ class HomeView extends GetView<HomeController> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.headphones_rounded, color: Colors.white30, size: 12),
+                      const Icon(
+                        Icons.headphones_rounded,
+                        color: Colors.white30,
+                        size: 12,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         'ট্যুর',

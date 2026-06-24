@@ -153,12 +153,12 @@ class OnboardingView extends GetView<OnboardingController> {
               borderRadius: BorderRadius.circular(24),
               child: Image.asset(
                 'assets/images/onboarding/onboarding_2.png',
-                height: 240,
+                height: 225,
                 width: double.infinity,
                 fit: BoxFit.cover,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             Text(
               'আপনার চারপাশের',
               style: GoogleFonts.hindSiliguri(
@@ -185,7 +185,7 @@ class OnboardingView extends GetView<OnboardingController> {
                 fontSize: 14,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             // Feature Cards
             _buildFeatureCard(
               Icons.location_on,
@@ -204,7 +204,7 @@ class OnboardingView extends GetView<OnboardingController> {
               'অতীত ও বর্তমান',
               "'অতীত বনাম বর্তমান' ফিচারের মাধ্যমে সময়ের পরিবর্তন দেখুন।",
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 30),
             _buildPrimaryButton('পরবর্তী', controller.nextPage),
           ],
         ),
@@ -324,11 +324,12 @@ class OnboardingView extends GetView<OnboardingController> {
               'এখন না',
               style: GoogleFonts.hindSiliguri(
                 color: Colors.white60,
-                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Text(
             'WE RESPECT YOUR PRIVACY',
             style: GoogleFonts.poppins(
@@ -345,7 +346,7 @@ class OnboardingView extends GetView<OnboardingController> {
 
   Widget _buildFeatureCard(IconData icon, String title, String description) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(16),
@@ -371,7 +372,7 @@ class OnboardingView extends GetView<OnboardingController> {
                   title,
                   style: GoogleFonts.hindSiliguri(
                     color: Colors.white,
-                    fontSize: 18,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -380,7 +381,7 @@ class OnboardingView extends GetView<OnboardingController> {
                   description,
                   style: GoogleFonts.hindSiliguri(
                     color: Colors.white60,
-                    fontSize: 13,
+                    fontSize: 12,
                   ),
                 ),
               ],

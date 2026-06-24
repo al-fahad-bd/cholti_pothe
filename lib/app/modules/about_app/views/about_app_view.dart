@@ -49,6 +49,8 @@ class AboutAppView extends GetView<AboutAppController> {
               ],
             ),
             const SizedBox(height: 12),
+            _DemoCard(),
+            const SizedBox(height: 12),
             _SectionCard(
               icon: Icons.route_rounded,
               title: 'কীভাবে ব্যবহার করবেন?',
@@ -83,8 +85,6 @@ class AboutAppView extends GetView<AboutAppController> {
                 'আপনি চাইলে যেকোনো সময় সেটিংস থেকে পারমিশন বদলাতে পারেন।',
               ],
             ),
-            const SizedBox(height: 12),
-            _DemoCard(),
             const SizedBox(height: 12),
             _SectionCard(
               icon: Icons.help_outline_rounded,
@@ -305,7 +305,7 @@ class _DemoCard extends StatelessWidget {
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Walkthrough',
-      barrierColor: Colors.black,
+      barrierColor: Colors.black87,
       transitionDuration: const Duration(milliseconds: 300),
       pageBuilder: (context, anim1, anim2) {
         return const _AppWalkthroughPlayer();
@@ -321,84 +321,305 @@ class _DemoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => _showWalkthrough(context),
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1A2F1A),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white12),
+    return Container(
+      width: double.infinity,
+      height: 310,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFF2ECC71).withValues(alpha: 0.3),
+          width: 2,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF2ECC71).withValues(alpha: 0.15),
+            blurRadius: 20,
+            spreadRadius: 2,
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.5),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: Stack(
           children: [
-            Text(
-              'দ্রুত ডেমো',
-              style: GoogleFonts.hindSiliguri(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+            // Background Image covering entire card
+            Positioned.fill(
+              child: Image.asset(
+                'assets/images/about/about_demo.png',
+                fit: BoxFit.cover,
               ),
             ),
-            const SizedBox(height: 10),
-            Container(
-              height: 340,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                image: const DecorationImage(
-                  image: AssetImage('assets/images/about/about_demo.png'),
-                  fit: BoxFit.cover,
+            // Gradient Overlay
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.4),
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.7),
+                    ],
+                  ),
                 ),
               ),
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.2),
-                            Colors.black.withValues(alpha: 0.6),
+            ),
+            // Floating Video Tag (Top-Left)
+            Positioned(
+              left: 0,
+              top: 0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.6),
+                  borderRadius: const BorderRadius.only(
+                    bottomRight: Radius.circular(16),
+                  ),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.1),
+                    ),
+                    right: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.1),
+                    ),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.play_circle_fill_rounded,
+                      color: Color(0xFF2ECC71),
+                      size: 16,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'ফিচার ডেমো',
+                      style: GoogleFonts.hindSiliguri(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            // Floating Live/Interactive Pulse Tag (Top-Right)
+            Positioned(
+              right: 12,
+              top: 12,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE74C3C),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFE74C3C).withValues(alpha: 0.5),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'ইন্টারেক্টিভ',
+                      style: GoogleFonts.hindSiliguri(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            // Play Button with pulsing glow effect
+            Center(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(100),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+                  child: Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2ECC71).withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xFF2ECC71).withValues(alpha: 0.4),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Center(
+                      child: Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.white.withValues(alpha: 0.1),
+                              blurRadius: 20,
+                              spreadRadius: 4,
+                            ),
                           ],
+                        ),
+                        child: const Icon(
+                          Icons.play_arrow_rounded,
+                          color: Colors.black,
+                          size: 38,
                         ),
                       ),
                     ),
                   ),
-                  Center(
-                    child: Container(
-                      width: 58,
-                      height: 58,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.65),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.play_arrow_rounded,
-                        color: Color(0xFF0D1B0D),
-                        size: 44,
-                      ),
+                ),
+              ),
+            ),
+            // Glassmorphic Player Control Bar (Bottom)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: ClipRRect(
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(22),
+                  bottomRight: Radius.circular(22),
+                ),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                    color: Colors.black.withValues(alpha: 0.65),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'চলতি পথে - দ্রুত ডেমো দেখুন',
+                                style: GoogleFonts.hindSiliguri(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.1),
+                                  width: 0.5,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.timer_outlined,
+                                    color: Colors.white70,
+                                    size: 11,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '২৫ সে.',
+                                    style: GoogleFonts.hindSiliguri(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'এখানে ক্লিক করে ২০-৩০ সেকেন্ডের অ্যাপ walkthrough এনিমেশনটি দেখুন।',
+                          style: GoogleFonts.hindSiliguri(
+                            color: Colors.white.withValues(alpha: 0.75),
+                            fontSize: 12,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  Positioned(
-                    left: 12,
-                    right: 12,
-                    bottom: 12,
-                    child: Text(
-                      'ইন্টারেক্টিভ ডেমো: এখানে ক্লিক করে ৩০-৪৫ সেকেন্ডের অ্যাপ walkthrough এনিমেশন দেখুন',
-                      style: GoogleFonts.hindSiliguri(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            // Interactive Video Progress Bar (Very Bottom edge)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                height: 3.5,
+                color: Colors.white.withValues(alpha: 0.15),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 35,
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF2ECC71),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0xFF2ECC71),
+                              blurRadius: 4,
+                              spreadRadius: 1,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    const Expanded(flex: 65, child: SizedBox()),
+                  ],
+                ),
+              ),
+            ),
+            // Inkwell covering entire card area to make it fully clickable
+            Positioned.fill(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => _showWalkthrough(context),
+                  splashColor: const Color(0xFF2ECC71).withValues(alpha: 0.15),
+                  highlightColor: Colors.transparent,
+                ),
               ),
             ),
           ],
