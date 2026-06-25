@@ -44,6 +44,15 @@ dependencies:
   latlong2: ^0.9.1
   flutter_compass: ^0.8.1
 
+  # Firebase
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.4
+
+  # Profile
+  image_picker: ^1.1.2
+  shared_preferences: ^2.3.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "403067687277",
+    "project_id": "cholti-pothe",
+    "storage_bucket": "cholti-pothe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:403067687277:android:71af88e82306dfefff8a64",
+        "android_client_info": {
+          "package_name": "com.example.cholti_pothe"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBndwTkDoPlM1tYWqz32AVPkCn3JFg1v2U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

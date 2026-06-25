@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/services/firebase_auth_service.dart';
 import '../../../routes/app_routes.dart';
 
 class OnboardingController extends GetxController {
   final pageController = PageController();
   final currentPage = 0.obs;
   final totalPages = 3;
+
+  static const String _onboardingDoneKey = 'onboarding_completed';
 
   void nextPage() {
     if (currentPage.value < totalPages - 1) {
@@ -15,7 +19,6 @@ class OnboardingController extends GetxController {
         curve: Curves.easeInOut,
       );
     } else {
-      // On last page, this will be handled by the location button
       requestLocationAndProceed();
     }
   }
@@ -24,8 +27,8 @@ class OnboardingController extends GetxController {
     currentPage.value = page;
   }
 
-  void skip() {
-    Get.offAllNamed(Routes.dashboard);
+  Future<void> skip() async {
+    await _completeOnboarding();
   }
 
   Future<void> requestLocationAndProceed() async {
@@ -37,7 +40,6 @@ class OnboardingController extends GetxController {
 
       if (permission == LocationPermission.whileInUse ||
           permission == LocationPermission.always) {
-        // Get current position
         Position position = await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(
             accuracy: LocationAccuracy.high,
@@ -51,14 +53,27 @@ class OnboardingController extends GetxController {
         debugPrint('❌ Location permission denied');
       }
 
-      Get.offAllNamed(Routes.dashboard);
+      await _completeOnboarding();
     } catch (e) {
       debugPrint('⚠️ Error getting location: $e');
-      Get.offAllNamed(Routes.dashboard);
+      await _completeOnboarding();
     }
   }
 
-  void skipLocation() {
+  Future<void> skipLocation() async {
+    await _completeOnboarding();
+  }
+
+  /// Called by all exit paths: sign in anonymously, mark onboarding done, navigate.
+  Future<void> _completeOnboarding() async {
+    // 1. Mark onboarding as done
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_onboardingDoneKey, true);
+
+    // 2. Anonymous Firebase sign-in (silent, non-blocking for UX)
+    await FirebaseAuthService.to.signInAnonymously();
+
+    // 3. Navigate to dashboard
     Get.offAllNamed(Routes.dashboard);
   }
 
@@ -68,3 +83,4 @@ class OnboardingController extends GetxController {
     super.onClose();
   }
 }
+

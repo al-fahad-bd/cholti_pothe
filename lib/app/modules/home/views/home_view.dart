@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../controllers/home_controller.dart';
 import '../../../core/values/app_images.dart';
+import '../../../core/services/user_profile_service.dart';
 
 class HomeView extends GetView<HomeController> {
   const HomeView({super.key});
@@ -115,14 +116,20 @@ class HomeView extends GetView<HomeController> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '$greeting, সাকিব!',
-              style: GoogleFonts.hindSiliguri(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Obx(() {
+              final profileName =
+                  UserProfileService.to.profile.value?.displayName ?? '';
+              final displayName =
+                  profileName.trim().isNotEmpty ? profileName.trim() : 'বন্ধু';
+              return Text(
+                '$greeting, $displayName!',
+                style: GoogleFonts.hindSiliguri(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              );
+            }),
             const SizedBox(height: 4),
             Row(
               children: [
