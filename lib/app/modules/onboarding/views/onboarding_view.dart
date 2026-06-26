@@ -218,16 +218,8 @@ class OnboardingView extends GetView<OnboardingController> {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          // Location Image
-          ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: Image.asset(
-              'assets/images/onboarding/onboarding_3.png',
-              width: 240,
-              height: 240,
-              fit: BoxFit.cover,
-            ),
-          ),
+          // Location Image/Illustration
+          _buildLocationIllustration(),
           const SizedBox(height: 16),
           // App badge
           Container(
@@ -344,6 +336,88 @@ class OnboardingView extends GetView<OnboardingController> {
     );
   }
 
+  Widget _buildLocationIllustration() {
+    return Container(
+      width: 240,
+      height: 240,
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.05),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: accentColor.withValues(alpha: 0.03),
+            blurRadius: 16,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Map Grid Background
+            CustomPaint(size: const Size(240, 240), painter: MapGridPainter()),
+            // Concentric Radar Rings representing GPS search
+            ...List.generate(3, (index) {
+              return Container(
+                width: 80.0 + (index * 50.0),
+                height: 80.0 + (index * 50.0),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: accentColor.withValues(alpha: 0.08 - (index * 0.02)),
+                    width: 1.5,
+                  ),
+                ),
+              );
+            }),
+            // Stylized Path/Dotted Routes
+            Positioned.fill(
+              child: CustomPaint(painter: _LocationPathPainter(accentColor)),
+            ),
+            // Historical Place silhouette/icon in the center
+            Positioned(
+              bottom: 45,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Stylized historical building/mosque/temple icon
+                  Icon(
+                    Icons
+                        .account_balance, // Classical temple/heritage structure
+                    size: 72,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: 80,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.black38,
+                      borderRadius: const BorderRadius.all(
+                        Radius.elliptical(40, 4),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Floating Location Marker above the building
+            Positioned(
+              top: 45,
+              child: _FloatingLocationMarker(accentColor: accentColor),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildFeatureCard(IconData icon, String title, String description) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -448,4 +522,119 @@ class MapGridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _LocationPathPainter extends CustomPainter {
+  final Color color;
+  _LocationPathPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color.withValues(alpha: 0.3)
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    final path = Path()
+      ..moveTo(size.width * 0.15, size.height * 0.8)
+      ..quadraticBezierTo(
+        size.width * 0.1,
+        size.height * 0.5,
+        size.width * 0.4,
+        size.height * 0.45,
+      )
+      ..quadraticBezierTo(
+        size.width * 0.7,
+        size.height * 0.4,
+        size.width * 0.5,
+        size.height * 0.25,
+      );
+
+    // Draw dashed path
+    const dashWidth = 6.0;
+    const dashSpace = 4.0;
+    double distance = 0.0;
+    for (final pathMetric in path.computeMetrics()) {
+      while (distance < pathMetric.length) {
+        final double length = dashWidth;
+        canvas.drawPath(
+          pathMetric.extractPath(distance, distance + length),
+          paint,
+        );
+        distance += dashWidth + dashSpace;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _FloatingLocationMarker extends StatefulWidget {
+  final Color accentColor;
+  const _FloatingLocationMarker({required this.accentColor});
+
+  @override
+  State<_FloatingLocationMarker> createState() =>
+      _FloatingLocationMarkerState();
+}
+
+class _FloatingLocationMarkerState extends State<_FloatingLocationMarker>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    )..repeat(reverse: true);
+    _animation = Tween<double>(
+      begin: 0,
+      end: -12,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return Transform.translate(
+          offset: Offset(0, _animation.value),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: widget.accentColor.withValues(alpha: 0.4),
+                      blurRadius: 12,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  Icons.location_on,
+                  color: widget.accentColor,
+                  size: 44,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

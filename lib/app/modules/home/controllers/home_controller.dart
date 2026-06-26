@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -45,7 +46,7 @@ class HomeController extends GetxController {
       currentLocationLabel.value = label ?? 'অবস্থান পাওয়া যায়নি';
     } catch (e) {
       // Helpful while diagnosing device/network geocoding issues.
-      print('Reverse geocoding failed: $e');
+      log('Reverse geocoding failed: $e');
       currentLocationLabel.value = 'অবস্থান পাওয়া যায়নি';
     }
   }

@@ -26,7 +26,7 @@ class SplashController extends GetxController {
 
     if (onboardingDone) {
       // Returning user — go straight to dashboard
-      Get.offNamed(Routes.dashboard);
+      Get.offNamed(Routes.welcome);
     } else {
       // New user — go through welcome/onboarding flow
       Get.offNamed(Routes.welcome);
