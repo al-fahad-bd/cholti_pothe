@@ -1,7 +1,5 @@
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
-const accountId = import.meta.env.VITE_R2_ENDPOINT?.split('https://')[1]?.split('.')[0] || '';
-
 export const r2Client = new S3Client({
   region: "auto",
   endpoint: import.meta.env.VITE_R2_ENDPOINT || '',

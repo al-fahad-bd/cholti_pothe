@@ -120,7 +120,9 @@ export default function HistoricalPlacesPage() {
           </div>
         </div>
 
-        {paginated.length === 0 ? (
+        {isLoading ? (
+          <p style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>Loading…</p>
+        ) : paginated.length === 0 ? (
           <EmptyState title="No places found" sub="Try adjusting your filters or search query." />
         ) : (
           <table>

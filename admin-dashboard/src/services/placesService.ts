@@ -1,4 +1,4 @@
-import { collection, getDocs, doc, setDoc, Timestamp } from 'firebase/firestore';
+import { collection, getDocs, doc, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import type { HistoricalPlace } from '../types';
 import { mockPlaces } from '../data/mockPlaces';
