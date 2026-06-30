@@ -23,6 +23,8 @@ export default function AddEditPlaceForm() {
   const isEdit = Boolean(id);
   const [step, setStep] = useState(0);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [tagError, setTagError] = useState<string | null>(null);
   
   // Store the raw File object to upload later, and the object URL for local preview
   const [archivalPhotoFile, setArchivalPhotoFile] = useState<File | null>(null);
@@ -124,10 +126,31 @@ export default function AddEditPlaceForm() {
     let fieldsToValidate: string[] = [];
     if (step === 0) fieldsToValidate = ['name', 'category', 'district'];
     if (step === 1) fieldsToValidate = ['latitude', 'longitude'];
-    
+    if (step === 2) {
+      // Require at least the modern photo
+      if (!modernPhotoFile) {
+        setPhotoError('A modern (current) photo is required.');
+        return;
+      }
+      setPhotoError(null);
+      setStep(s => s + 1);
+      return;
+    }
     const isValid = await trigger(fieldsToValidate as any);
     if (isValid) setStep(s => s + 1);
   };
+
+  const handlePublish = handleSubmit(async (data) => {
+    // Validate step 4 fields before submitting
+    const narrativeValid = await trigger(['historicalImportance']);
+    if (!narrativeValid) return;
+    if (selectedTags.length === 0) {
+      setTagError('Please select at least one heritage tag.');
+      return;
+    }
+    setTagError(null);
+    await onSubmit(data);
+  });
 
   return (
     <div>
@@ -155,11 +178,7 @@ export default function AddEditPlaceForm() {
         ))}
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} onKeyDown={(e) => {
-        if (e.key === 'Enter' && (e.target as HTMLElement).tagName !== 'TEXTAREA') {
-          e.preventDefault();
-        }
-      }}>
+      <div>
         {step === 0 && (
           <div>
             <div className="form-section">
@@ -273,6 +292,11 @@ export default function AddEditPlaceForm() {
                 <input {...register('conditionNotes')} className="form-input" style={{ marginTop: 8 }} placeholder="Current condition notes" />
               </div>
             </div>
+            {photoError && (
+              <div style={{ marginTop: 12, padding: '10px 14px', background: 'var(--danger-light, #fff0f0)', borderRadius: 'var(--radius)', border: '1px solid var(--danger)', color: 'var(--danger)', fontSize: 12.5 }}>
+                ⚠️ {photoError}
+              </div>
+            )}
           </div>
         )}
 
@@ -283,22 +307,31 @@ export default function AddEditPlaceForm() {
               Narrative Significance
             </div>
             <div className="form-group" style={{ marginBottom: 16 }}>
-              <label className="form-label">Historical Importance & Significance</label>
+              <label className="form-label">Historical Importance & Significance <span>*</span></label>
               <textarea
-                {...register('historicalImportance')}
-                className="form-input form-textarea"
+                {...register('historicalImportance', { required: 'Please describe the historical importance of this place.' })}
+                className={`form-input form-textarea ${errors.historicalImportance ? 'error' : ''}`}
                 style={{ minHeight: 120 }}
                 placeholder="Describe why this place is important to the national identity or local heritage..."
               />
+              {errors.historicalImportance && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.historicalImportance.message as string}</span>}
+            </div>
+            <div style={{ marginBottom: 8, fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>
+              Heritage Tags <span style={{ color: 'var(--danger)' }}>*</span> <span style={{ fontSize: 11.5, fontWeight: 400, color: 'var(--text-muted)' }}>(select at least one)</span>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {TAGS.map(tag => (
-                <button key={tag} type="button" className={`tag-btn ${selectedTags.includes(tag) ? 'selected' : ''}`} onClick={() => toggleTag(tag)}>
+                <button key={tag} type="button" className={`tag-btn ${selectedTags.includes(tag) ? 'selected' : ''}`} onClick={() => { toggleTag(tag); setTagError(null); }}>
                   {selectedTags.includes(tag) && <Check size={11} />}
                   {tag}
                 </button>
               ))}
             </div>
+            {tagError && (
+              <div style={{ marginTop: 10, padding: '10px 14px', background: 'var(--danger-light, #fff0f0)', borderRadius: 'var(--radius)', border: '1px solid var(--danger)', color: 'var(--danger)', fontSize: 12.5 }}>
+                ⚠️ {tagError}
+              </div>
+            )}
           </div>
         )}
 
@@ -316,17 +349,17 @@ export default function AddEditPlaceForm() {
               Save as Draft
             </button>
             {step < STEPS.length - 1 ? (
-              <button type="button" className="btn btn-primary" onClick={handleNextStep}>
+              <button type="button" className="btn btn-primary" onClick={(e) => { e.preventDefault(); handleNextStep(); }}>
                 Next <ChevronRight size={14} />
               </button>
             ) : (
-              <button type="submit" className="btn btn-primary">
+              <button type="button" className="btn btn-primary" onClick={handlePublish}>
                 Finalize & Publish <ChevronRight size={14} />
               </button>
             )}
           </div>
         </div>
-      </form>
+      </div>
     </div>
   );
 }
