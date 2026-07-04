@@ -10,9 +10,11 @@ import { mockActivityLogs } from '../../data/mockActivity';
 import { usePagination } from '../../hooks/usePagination';
 import { useDebounce } from '../../hooks/useDebounce';
 import type { HistoricalPlace } from '../../types';
-import { getPlaces } from '../../services/placesService';
+import { deletePlace, getPlaces } from '../../services/placesService';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
+import Modal from '../../components/ui/Modal';
+import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -28,6 +30,8 @@ export default function HistoricalPlacesPage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [places, setPlaces] = useState<HistoricalPlace[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState<HistoricalPlace | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     getPlaces().then((data) => {
@@ -45,19 +49,62 @@ export default function HistoricalPlacesPage() {
     return places.filter(p => {
       const searchLower = debouncedSearch.toLowerCase();
       const matchSearch = !debouncedSearch || 
-        (p.nameEn || p.name || '').toLowerCase().includes(searchLower) || 
-        (p.location || '').toLowerCase().includes(searchLower);
+        (p.nameEn || '').toLowerCase().includes(searchLower) || 
+        (p.name || '').toLowerCase().includes(searchLower) || 
+        (p.location || '').toLowerCase().includes(searchLower) ||
+        (p.locationBn || '').toLowerCase().includes(searchLower);
       const matchStatus = statusFilter === 'all' || p.status === statusFilter;
       return matchSearch && matchStatus;
     });
   }, [places, debouncedSearch, statusFilter]);
 
   const { page, totalPages, paginated, goTo } = usePagination(filtered, 6);
+  const districtDensity = useMemo(() => {
+    const byDistrict = new Map<string, { count: number; latSum: number; lngSum: number; points: number }>();
 
-  const handleDelete = (id: string, name: string) => {
-    if (confirm(`Delete "${name}"? This cannot be undone.`)) {
-      setPlaces(prev => prev.filter(p => p.id !== id));
-      toast.success(`"${name}" deleted successfully`);
+    places.forEach((place) => {
+      const districtName = (place.district || '').trim();
+      if (!districtName) return;
+
+      const existing = byDistrict.get(districtName) || { count: 0, latSum: 0, lngSum: 0, points: 0 };
+      existing.count += 1;
+
+      const lat = Number(place.latitude);
+      const lng = Number(place.longitude);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        existing.latSum += lat;
+        existing.lngSum += lng;
+        existing.points += 1;
+      }
+      byDistrict.set(districtName, existing);
+    });
+
+    return Array.from(byDistrict.entries())
+      .map(([district, value]) => ({
+        district,
+        count: value.count,
+        lat: value.points > 0 ? value.latSum / value.points : 23.685,
+        lng: value.points > 0 ? value.lngSum / value.points : 90.3563,
+      }))
+      .sort((a, b) => b.count - a.count);
+  }, [places]);
+  const topDistrict = districtDensity[0];
+  const minDistrictCount = districtDensity.length ? districtDensity[districtDensity.length - 1].count : 0;
+  const maxDistrictCount = topDistrict?.count ?? 0;
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    try {
+      await deletePlace(deleteTarget.id);
+      setPlaces(prev => prev.filter(p => p.id !== deleteTarget.id));
+      toast.success(`"${deleteTarget.nameEn || deleteTarget.name}" deleted successfully`);
+      setDeleteTarget(null);
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to delete place');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -180,7 +227,7 @@ export default function HistoricalPlacesPage() {
                       <button className="btn-icon" title="Edit" onClick={() => navigate(`/historical-places/${place.id}/edit`)}>
                         <Pencil size={13} />
                       </button>
-                      <button className="btn-icon" title="Delete" style={{ color: 'var(--danger)' }} onClick={() => handleDelete(place.id, place.nameEn)}>
+                      <button className="btn-icon" title="Delete" style={{ color: 'var(--danger)' }} onClick={() => setDeleteTarget(place)}>
                         <Trash2 size={13} />
                       </button>
                     </div>
@@ -212,14 +259,48 @@ export default function HistoricalPlacesPage() {
               </span>
             </div>
           </div>
-          <div style={{ background: 'var(--bg)', borderRadius: 'var(--radius)', padding: 16, textAlign: 'center', height: 160, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            <span style={{ fontSize: 48 }}>🗺️</span>
-            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Bangladesh region map</span>
+          <div style={{ background: 'var(--bg)', borderRadius: 'var(--radius)', height: 220, overflow: 'hidden', border: '1px solid var(--border)' }}>
+            <MapContainer
+              center={[23.685, 90.3563]}
+              zoom={7}
+              minZoom={6}
+              maxZoom={12}
+              style={{ height: '100%', width: '100%' }}
+              scrollWheelZoom
+            >
+              <TileLayer
+                attribution='&copy; OpenStreetMap contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              {districtDensity.map((d) => {
+                const isHighDensity = d.count === maxDistrictCount;
+                const isLowDensity = d.count === minDistrictCount;
+                const radius = Math.min(6 + d.count * 2, 24);
+                return (
+                  <CircleMarker
+                    key={d.district}
+                    center={[d.lat, d.lng]}
+                    radius={radius}
+                    pathOptions={{
+                      color: isHighDensity ? '#166534' : isLowDensity ? '#b91c1c' : '#92400e',
+                      fillColor: isHighDensity ? '#22c55e' : isLowDensity ? '#ef4444' : '#f59e0b',
+                      fillOpacity: 0.5,
+                      weight: 1.5,
+                    }}
+                  >
+                    <Tooltip direction="top">
+                      {d.district}: {d.count} place{d.count > 1 ? 's' : ''}
+                    </Tooltip>
+                  </CircleMarker>
+                );
+              })}
+            </MapContainer>
           </div>
           <div style={{ background: 'var(--primary-light)', borderRadius: 'var(--radius)', padding: '10px 14px', marginTop: 10 }}>
             <div style={{ fontSize: 11, color: 'var(--primary)', fontWeight: 600 }}>Regional Insight</div>
             <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-              Highest concentration currently in <strong>Rajshahi Division</strong>.
+              Highest concentration currently in <strong>{topDistrict?.district || 'N/A'}</strong>
+              {topDistrict ? ` (${topDistrict.count} place${topDistrict.count > 1 ? 's' : ''})` : ''}.
             </div>
           </div>
         </div>
@@ -244,6 +325,34 @@ export default function HistoricalPlacesPage() {
           </div>
         </div>
       </div>
+
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => {
+          if (isDeleting) return;
+          setDeleteTarget(null);
+        }}
+        title="Delete Historical Place"
+        size="sm"
+        footer={(
+          <>
+            <button className="btn btn-secondary" onClick={() => setDeleteTarget(null)} disabled={isDeleting}>
+              Cancel
+            </button>
+            <button className="btn btn-danger" onClick={handleDelete} disabled={isDeleting}>
+              {isDeleting ? 'Deleting...' : 'Delete'}
+            </button>
+          </>
+        )}
+      >
+        <p style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+          Are you sure you want to delete{' '}
+          <strong style={{ color: 'var(--text-primary)' }}>
+            {deleteTarget?.nameEn || deleteTarget?.name || 'this place'}
+          </strong>
+          ? This action cannot be undone.
+        </p>
+      </Modal>
     </div>
   );
 }

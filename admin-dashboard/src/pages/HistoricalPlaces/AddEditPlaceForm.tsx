@@ -1,10 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { Info, MapPin, Image as ImageIcon, BookOpen, X, Check, ChevronRight } from 'lucide-react';
+import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import toast from 'react-hot-toast';
 import { uploadFileToR2 } from '../../lib/storage';
-import { addPlace } from '../../services/placesService';
+import { addPlace, getPlaceById } from '../../services/placesService';
 
 const STEPS = [
   { label: 'General Info', icon: <Info size={14} /> },
@@ -15,7 +21,44 @@ const STEPS = [
 
 const TAGS = ['UNESCO Site', 'War Memorial', 'Architectural Heritage', 'Mughal Era', 'British Colonial', 'Pala Dynasty', 'Buddhist', 'Islamic', 'Hindu', 'Archaeological'];
 const CATEGORIES = ['Mosque', 'Fort', 'Palace', 'Temple', 'Church', 'Archaeological Site', 'Monument', 'Museum', 'Landmark', 'Artifact', 'Nature', 'Historical Site'];
-const DISTRICTS = ['Dhaka', 'Chittagong', 'Rajshahi', 'Khulna', 'Sylhet', 'Barisal', 'Rangpur', 'Mymensingh', 'Naogaon', 'Bagerhat', 'Comilla', 'Narayanganj', 'Dinajpur'];
+const DISTRICTS = [
+  'Bagerhat', 'Bandarban', 'Barguna', 'Barisal', 'Bhola', 'Bogra', 'Brahmanbaria', 'Chandpur', 'Chapai Nawabganj',
+  'Chittagong', "Cox's Bazar", 'Comilla', 'Dhaka', 'Dinajpur', 'Faridpur', 'Feni', 'Gaibandha', 'Gazipur', 'Gopalganj',
+  'Habiganj', 'Jamalpur', 'Jessore', 'Jhalokati', 'Jhenaidah', 'Joypurhat', 'Khagrachhari', 'Khulna', 'Kishoreganj',
+  'Kurigram', 'Kushtia', 'Lakshmipur', 'Lalmonirhat', 'Madaripur', 'Magura', 'Manikganj', 'Meherpur', 'Moulvibazar',
+  'Munshiganj', 'Mymensingh', 'Naogaon', 'Narail', 'Narayanganj', 'Narsingdi', 'Natore', 'Netrakona', 'Nilphamari',
+  'Noakhali', 'Pabna', 'Panchagarh', 'Patuakhali', 'Pirojpur', 'Rajbari', 'Rajshahi', 'Rangamati', 'Rangpur',
+  'Satkhira', 'Shariatpur', 'Sherpur', 'Sirajganj', 'Sunamganj', 'Sylhet', 'Tangail', 'Thakurgaon'
+].sort((a, b) => a.localeCompare(b));
+const DEFAULT_LAT = 23.7275;
+const DEFAULT_LNG = 90.4019;
+
+const leafletMarkerIcon = new L.Icon({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
+});
+
+function MapClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }) {
+  useMapEvents({
+    click(e) {
+      onPick(e.latlng.lat, e.latlng.lng);
+    },
+  });
+  return null;
+}
+
+function RecenterMap({ center }: { center: [number, number] }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView(center);
+  }, [center, map]);
+  return null;
+}
 
 export default function AddEditPlaceForm() {
   const navigate = useNavigate();
@@ -31,10 +74,84 @@ export default function AddEditPlaceForm() {
   const [modernPhotoFile, setModernPhotoFile] = useState<File | null>(null);
   const [archivalPhotoPreview, setArchivalPhotoPreview] = useState<string | null>(null);
   const [modernPhotoPreview, setModernPhotoPreview] = useState<string | null>(null);
+  const [loadedPlace, setLoadedPlace] = useState<any>(null);
 
-  const { register, handleSubmit, trigger, formState: { errors } } = useForm({
-    defaultValues: { name: '', constructionYear: '', descriptionBn: '', latitude: '23.7275', longitude: '90.4019', archivalYear: '', conditionNotes: '', historicalImportance: '', district: 'Dhaka', division: 'Dhaka', category: 'Mosque' }
+  const { register, handleSubmit, trigger, reset, watch, setValue, formState: { errors } } = useForm({
+    defaultValues: {
+      nameBn: '',
+      nameEn: '',
+      constructionYear: '',
+      constructionYearEn: '',
+      descriptionBn: '',
+      descriptionEn: '',
+      latitude: String(DEFAULT_LAT),
+      longitude: String(DEFAULT_LNG),
+      locationBn: '',
+      locationEn: '',
+      archivalYear: '',
+      archivalYearEn: '',
+      conditionNotes: '',
+      conditionNotesEn: '',
+      historicalImportance: '',
+      historicalImportanceBn: '',
+      district: 'Dhaka',
+      division: 'Dhaka',
+      category: 'Mosque'
+    }
   });
+
+  useEffect(() => {
+    if (isEdit && id) {
+      const loadPlace = async () => {
+        const loadToast = toast.loading('Loading place details...');
+        try {
+          const place = await getPlaceById(id);
+          if (place) {
+            setLoadedPlace(place);
+            setSelectedTags(place.tags || []);
+            
+            const modernImg = place.images?.find(img => img.type === 'modern');
+            if (modernImg) {
+              setModernPhotoPreview(modernImg.url);
+            }
+            const archivalImg = place.images?.find(img => img.type === 'archival');
+            if (archivalImg) {
+              setArchivalPhotoPreview(archivalImg.url);
+            }
+
+            reset({
+              nameBn: place.name || '',
+              nameEn: place.nameEn || '',
+              constructionYear: place.constructionYear || '',
+              constructionYearEn: place.constructionYearEn || '',
+              descriptionBn: place.descriptionBn || '',
+              descriptionEn: place.descriptionEn || '',
+              latitude: String(place.latitude || '23.7275'),
+              longitude: String(place.longitude || '90.4019'),
+              locationBn: place.locationBn || '',
+              locationEn: place.location || '',
+              archivalYear: archivalImg?.year || '',
+              archivalYearEn: archivalImg?.yearEn || '',
+              conditionNotes: place.conditionNotes || '',
+              conditionNotesEn: place.conditionNotesEn || '',
+              historicalImportance: place.historicalImportance || '',
+              historicalImportanceBn: place.historicalImportanceBn || '',
+              district: place.district || 'Dhaka',
+              division: place.division || 'Dhaka',
+              category: place.category || 'Mosque',
+            });
+            toast.success('Place loaded successfully!', { id: loadToast });
+          } else {
+            toast.error('Place not found', { id: loadToast });
+          }
+        } catch (err) {
+          console.error(err);
+          toast.error('Failed to load place details', { id: loadToast });
+        }
+      };
+      loadPlace();
+    }
+  }, [isEdit, id, reset]);
 
   const toggleTag = (tag: string) => {
     setSelectedTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]);
@@ -80,30 +197,51 @@ export default function AddEditPlaceForm() {
       toast.loading('Saving to database...', { id: 'save' });
 
       // 2. Build the document to save to Firebase
-      const placeToSave = {
-        name: data.name,
-        nameEn: data.name,
+      const placeToSave: any = {
+        name: data.nameBn,
+        nameEn: data.nameEn,
         descriptionBn: data.descriptionBn,
+        descriptionEn: data.descriptionEn,
         district: data.district,
         division: data.division,
         country: 'Bangladesh',
-        location: `${data.district}, Bangladesh`,
+        location: data.locationEn,
+        locationBn: data.locationBn,
         latitude: parseFloat(data.latitude),
         longitude: parseFloat(data.longitude),
         category: data.category,
         historicalImportance: data.historicalImportance,
+        historicalImportanceBn: data.historicalImportanceBn,
         constructionYear: data.constructionYear,
+        constructionYearEn: data.constructionYearEn,
+        conditionNotes: data.conditionNotes,
+        conditionNotesEn: data.conditionNotesEn,
         images: [] as any[],
-        sourceReferences: [],
-        status: 'verified',
+        sourceReferences: loadedPlace?.sourceReferences || [],
+        status: loadedPlace?.status || 'verified',
         tags: selectedTags,
+        createdAt: loadedPlace?.createdAt || new Date().toISOString(),
       };
+
+      if (isEdit && id) {
+        placeToSave.id = id;
+      }
+
+      const originalModernImage = loadedPlace?.images?.find((img: any) => img.type === 'modern');
+      const originalArchivalImage = loadedPlace?.images?.find((img: any) => img.type === 'archival');
 
       if (modernUrl) {
         placeToSave.images.push({ id: Date.now().toString(), url: modernUrl, type: 'modern' });
+      } else if (isEdit && modernPhotoPreview) {
+        placeToSave.images.push(originalModernImage && originalModernImage.url === modernPhotoPreview ? originalModernImage : { id: Date.now().toString(), url: modernPhotoPreview, type: 'modern' });
       }
+
       if (archivalUrl) {
-        placeToSave.images.push({ id: (Date.now() + 1).toString(), url: archivalUrl, type: 'archival', year: data.archivalYear });
+        placeToSave.images.push({ id: (Date.now() + 1).toString(), url: archivalUrl, type: 'archival', year: data.archivalYear, yearEn: data.archivalYearEn });
+      } else if (isEdit && archivalPhotoPreview) {
+        placeToSave.images.push(originalArchivalImage && originalArchivalImage.url === archivalPhotoPreview 
+          ? { ...originalArchivalImage, year: data.archivalYear, yearEn: data.archivalYearEn } 
+          : { id: (Date.now() + 1).toString(), url: archivalPhotoPreview, type: 'archival', year: data.archivalYear, yearEn: data.archivalYearEn });
       }
 
       // 3. Save directly to Firebase
@@ -124,15 +262,18 @@ export default function AddEditPlaceForm() {
 
   const handleNextStep = async () => {
     let fieldsToValidate: string[] = [];
-    if (step === 0) fieldsToValidate = ['name', 'category', 'district'];
-    if (step === 1) fieldsToValidate = ['latitude', 'longitude'];
+    if (step === 0) fieldsToValidate = ['nameBn', 'nameEn', 'constructionYear', 'constructionYearEn', 'category', 'district', 'descriptionBn', 'descriptionEn'];
+    if (step === 1) fieldsToValidate = ['latitude', 'longitude', 'locationBn', 'locationEn'];
     if (step === 2) {
-      // Require at least the modern photo
-      if (!modernPhotoFile) {
+      // Require at least the modern photo (either new file or existing preview in edit mode)
+      if (!modernPhotoFile && !modernPhotoPreview) {
         setPhotoError('A modern (current) photo is required.');
         return;
       }
       setPhotoError(null);
+      fieldsToValidate = ['conditionNotes', 'conditionNotesEn'];
+      const isValid = await trigger(fieldsToValidate as any);
+      if (!isValid) return;
       setStep(s => s + 1);
       return;
     }
@@ -141,8 +282,8 @@ export default function AddEditPlaceForm() {
   };
 
   const handlePublish = handleSubmit(async (data) => {
-    // Validate step 4 fields before submitting
-    const narrativeValid = await trigger(['historicalImportance']);
+    // Validate narrative fields before submitting
+    const narrativeValid = await trigger(['historicalImportance', 'historicalImportanceBn']);
     if (!narrativeValid) return;
     if (selectedTags.length === 0) {
       setTagError('Please select at least one heritage tag.');
@@ -151,6 +292,20 @@ export default function AddEditPlaceForm() {
     setTagError(null);
     await onSubmit(data);
   });
+
+  const watchedLat = watch('latitude');
+  const watchedLng = watch('longitude');
+  const parsedLat = Number.parseFloat(watchedLat);
+  const parsedLng = Number.parseFloat(watchedLng);
+  const hasValidCoords = Number.isFinite(parsedLat) && Number.isFinite(parsedLng);
+  const markerPosition: [number, number] = hasValidCoords
+    ? [parsedLat, parsedLng]
+    : [DEFAULT_LAT, DEFAULT_LNG];
+
+  const handleMapPick = (lat: number, lng: number) => {
+    setValue('latitude', lat.toFixed(6), { shouldValidate: true, shouldDirty: true });
+    setValue('longitude', lng.toFixed(6), { shouldValidate: true, shouldDirty: true });
+  };
 
   return (
     <div>
@@ -188,13 +343,26 @@ export default function AddEditPlaceForm() {
               </div>
               <div className="form-grid-2" style={{ marginBottom: 16 }}>
                 <div className="form-group">
-                  <label className="form-label">Place Name (English) <span>*</span></label>
-                  <input {...register('name', { required: 'Name is required' })} className={`form-input ${errors.name ? 'error' : ''}`} placeholder="e.g. Curzon Hall" />
-                  {errors.name && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.name.message as string}</span>}
+                  <label className="form-label">Place Name (Bangla) <span>*</span></label>
+                  <input {...register('nameBn', { required: 'Bangla name is required' })} className={`form-input ${errors.nameBn ? 'error' : ''}`} placeholder="উদা: কার্জন হল" />
+                  {errors.nameBn && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.nameBn.message as string}</span>}
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Construction Year / Era</label>
-                  <input {...register('constructionYear')} className="form-input" placeholder="e.g. 1904" />
+                  <label className="form-label">Place Name (English) <span>*</span></label>
+                  <input {...register('nameEn', { required: 'English name is required' })} className={`form-input ${errors.nameEn ? 'error' : ''}`} placeholder="e.g. Curzon Hall" />
+                  {errors.nameEn && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.nameEn.message as string}</span>}
+                </div>
+              </div>
+              <div className="form-grid-2" style={{ marginBottom: 16 }}>
+                <div className="form-group">
+                  <label className="form-label">Construction Year / Era (Bangla) <span>*</span></label>
+                  <input {...register('constructionYear', { required: 'Bangla construction year is required' })} className={`form-input ${errors.constructionYear ? 'error' : ''}`} placeholder="উদা: ১৯০৪ বা ২০শ শতাব্দী" />
+                  {errors.constructionYear && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.constructionYear.message as string}</span>}
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Construction Year / Era (English) <span>*</span></label>
+                  <input {...register('constructionYearEn', { required: 'English construction year is required' })} className={`form-input ${errors.constructionYearEn ? 'error' : ''}`} placeholder="e.g. 1904 or 20th Century" />
+                  {errors.constructionYearEn && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.constructionYearEn.message as string}</span>}
                 </div>
               </div>
               <div className="form-grid-2" style={{ marginBottom: 16 }}>
@@ -211,9 +379,17 @@ export default function AddEditPlaceForm() {
                   </select>
                 </div>
               </div>
-              <div className="form-group">
-                <label className="form-label">Description in Bangla</label>
-                <textarea {...register('descriptionBn')} className="form-input form-textarea" placeholder="কার্জন হল ঢাকা বিশ্ববিদ্যালয়ের বিজ্ঞান অনুষদের একটি ভবন..." />
+              <div className="form-grid-2" style={{ marginBottom: 16 }}>
+                <div className="form-group">
+                  <label className="form-label">Description in Bangla <span>*</span></label>
+                  <textarea {...register('descriptionBn', { required: 'Bangla description is required' })} className={`form-input form-textarea ${errors.descriptionBn ? 'error' : ''}`} style={{ minHeight: 120 }} placeholder="কার্জন হল ঢাকা বিশ্ববিদ্যালয়ের বিজ্ঞান অনুষদের একটি ভবন..." />
+                  {errors.descriptionBn && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.descriptionBn.message as string}</span>}
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Description in English <span>*</span></label>
+                  <textarea {...register('descriptionEn', { required: 'English description is required' })} className={`form-input form-textarea ${errors.descriptionEn ? 'error' : ''}`} style={{ minHeight: 120 }} placeholder="Curzon Hall is a building of Dhaka University's science faculty..." />
+                  {errors.descriptionEn && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.descriptionEn.message as string}</span>}
+                </div>
               </div>
             </div>
           </div>
@@ -227,12 +403,31 @@ export default function AddEditPlaceForm() {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 200px', gap: 16 }}>
               <div>
-                <div style={{ background: '#e8f4e8', borderRadius: 'var(--radius-lg)', height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border)', fontSize: 48, color: 'var(--success)' }}>
-                  🗺️
-                  <div style={{ marginLeft: 12, textAlign: 'center' }}>
-                    <div style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Interactive Map</div>
-                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>Click to set location</div>
-                  </div>
+                <div style={{ borderRadius: 'var(--radius-lg)', height: 220, overflow: 'hidden', border: '1px solid var(--border)' }}>
+                  <MapContainer
+                    center={markerPosition}
+                    zoom={13}
+                    style={{ height: '100%', width: '100%' }}
+                    scrollWheelZoom
+                  >
+                    <TileLayer
+                      attribution='&copy; OpenStreetMap contributors'
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    />
+                    <RecenterMap center={markerPosition} />
+                    <MapClickHandler onPick={handleMapPick} />
+                    <Marker
+                      position={markerPosition}
+                      icon={leafletMarkerIcon}
+                      draggable
+                      eventHandlers={{
+                        dragend: (event) => {
+                          const latlng = event.target.getLatLng();
+                          handleMapPick(latlng.lat, latlng.lng);
+                        },
+                      }}
+                    />
+                  </MapContainer>
                 </div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, justifyContent: 'center' }}>
@@ -247,6 +442,18 @@ export default function AddEditPlaceForm() {
                   {errors.longitude && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.longitude.message as string}</span>}
                 </div>
                 <p style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 }}>* Move the map marker to precisely pin the entrance of the location.</p>
+              </div>
+            </div>
+            <div className="form-grid-2" style={{ marginTop: 20 }}>
+              <div className="form-group">
+                <label className="form-label">Location / Address (Bangla) <span>*</span></label>
+                <input {...register('locationBn', { required: 'Bangla location is required' })} className={`form-input ${errors.locationBn ? 'error' : ''}`} placeholder="উদা: পুরান ঢাকা, বাংলাদেশ" />
+                {errors.locationBn && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.locationBn.message as string}</span>}
+              </div>
+              <div className="form-group">
+                <label className="form-label">Location / Address (English) <span>*</span></label>
+                <input {...register('locationEn', { required: 'English location is required' })} className={`form-input ${errors.locationEn ? 'error' : ''}`} placeholder="e.g. Old Dhaka, Bangladesh" />
+                {errors.locationEn && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.locationEn.message as string}</span>}
               </div>
             </div>
           </div>
@@ -273,7 +480,10 @@ export default function AddEditPlaceForm() {
                     <div className="upload-zone-sub">PNG, JPG up to 10MB</div>
                   </div>
                 )}
-                <input {...register('archivalYear')} className="form-input" style={{ marginTop: 8 }} placeholder="Year of photo (e.g. 1920)" />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 8 }}>
+                  <input {...register('archivalYear')} className="form-input" placeholder="Year (Bangla, e.g. ১৯২০)" />
+                  <input {...register('archivalYearEn')} className="form-input" placeholder="Year (English, e.g. 1920)" />
+                </div>
               </div>
               <div>
                 <div style={{ textAlign: 'center', marginBottom: 10, fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>Modern Photo ("Now")</div>
@@ -289,7 +499,16 @@ export default function AddEditPlaceForm() {
                     <div className="upload-zone-sub">High-res required</div>
                   </div>
                 )}
-                <input {...register('conditionNotes')} className="form-input" style={{ marginTop: 8 }} placeholder="Current condition notes" />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 8 }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <input {...register('conditionNotes', { required: 'Bangla condition notes required' })} className={`form-input ${errors.conditionNotes ? 'error' : ''}`} placeholder="Condition (Bangla) *" />
+                    {errors.conditionNotes && <span style={{ color: 'var(--danger)', fontSize: 10.5 }}>{errors.conditionNotes.message as string}</span>}
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <input {...register('conditionNotesEn', { required: 'English condition notes required' })} className={`form-input ${errors.conditionNotesEn ? 'error' : ''}`} placeholder="Condition (English) *" />
+                    {errors.conditionNotesEn && <span style={{ color: 'var(--danger)', fontSize: 10.5 }}>{errors.conditionNotesEn.message as string}</span>}
+                  </div>
+                </div>
               </div>
             </div>
             {photoError && (
@@ -306,15 +525,27 @@ export default function AddEditPlaceForm() {
               <div className="form-section-icon"><BookOpen size={14} /></div>
               Narrative Significance
             </div>
-            <div className="form-group" style={{ marginBottom: 16 }}>
-              <label className="form-label">Historical Importance & Significance <span>*</span></label>
-              <textarea
-                {...register('historicalImportance', { required: 'Please describe the historical importance of this place.' })}
-                className={`form-input form-textarea ${errors.historicalImportance ? 'error' : ''}`}
-                style={{ minHeight: 120 }}
-                placeholder="Describe why this place is important to the national identity or local heritage..."
-              />
-              {errors.historicalImportance && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.historicalImportance.message as string}</span>}
+            <div className="form-grid-2" style={{ marginBottom: 16 }}>
+              <div className="form-group">
+                <label className="form-label">Historical Importance & Significance (Bangla) <span>*</span></label>
+                <textarea
+                  {...register('historicalImportanceBn', { required: 'Please describe the historical importance in Bangla.' })}
+                  className={`form-input form-textarea ${errors.historicalImportanceBn ? 'error' : ''}`}
+                  style={{ minHeight: 120 }}
+                  placeholder="কেন এই স্থানটি জাতীয় পরিচয় বা স্থানীয় ঐতিহ্যের জন্য গুরুত্বপূর্ণ তা বর্ণনা করুন..."
+                />
+                {errors.historicalImportanceBn && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.historicalImportanceBn.message as string}</span>}
+              </div>
+              <div className="form-group">
+                <label className="form-label">Historical Importance & Significance (English) <span>*</span></label>
+                <textarea
+                  {...register('historicalImportance', { required: 'Please describe the historical importance in English.' })}
+                  className={`form-input form-textarea ${errors.historicalImportance ? 'error' : ''}`}
+                  style={{ minHeight: 120 }}
+                  placeholder="Describe why this place is important to the national identity or local heritage..."
+                />
+                {errors.historicalImportance && <span style={{ color: 'var(--danger)', fontSize: 11.5 }}>{errors.historicalImportance.message as string}</span>}
+              </div>
             </div>
             <div style={{ marginBottom: 8, fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>
               Heritage Tags <span style={{ color: 'var(--danger)' }}>*</span> <span style={{ fontSize: 11.5, fontWeight: 400, color: 'var(--text-muted)' }}>(select at least one)</span>

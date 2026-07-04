@@ -20,6 +20,7 @@ export interface PlaceImage {
   url: string;
   type: 'archival' | 'modern';
   year?: string;
+  yearEn?: string;
   caption?: string;
 }
 
@@ -29,15 +30,21 @@ export interface HistoricalPlace {
   name: string;
   nameEn: string;
   descriptionBn: string;
+  descriptionEn?: string;
   district: string;
   division: string;
   country: string;
-  location: string; // human-readable
+  location: string; // human-readable (English)
+  locationBn?: string; // human-readable (Bangla)
   latitude: number;
   longitude: number;
   category: PlaceCategory;
-  historicalImportance: string;
-  constructionYear: string;
+  historicalImportance: string; // English
+  historicalImportanceBn?: string; // Bangla
+  constructionYear: string; // Bangla
+  constructionYearEn?: string; // English
+  conditionNotes?: string; // Bangla
+  conditionNotesEn?: string; // English
   images: PlaceImage[];
   sourceReferences: string[];
   status: PlaceStatus;

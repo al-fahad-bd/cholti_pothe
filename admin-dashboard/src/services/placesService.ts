@@ -1,9 +1,25 @@
-import { collection, getDocs, doc, setDoc } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import type { HistoricalPlace } from '../types';
 import { mockPlaces } from '../data/mockPlaces';
 
 const PLACES_COLLECTION = 'places';
+
+export async function getPlaceById(id: string): Promise<HistoricalPlace | null> {
+  try {
+    const docSnap = await getDoc(doc(db, PLACES_COLLECTION, id));
+    if (docSnap.exists()) {
+      return {
+        id: docSnap.id,
+        ...docSnap.data(),
+      } as HistoricalPlace;
+    }
+    return null;
+  } catch (error) {
+    console.error("Error getting place by ID:", error);
+    throw error;
+  }
+}
 
 export async function getPlaces(): Promise<HistoricalPlace[]> {
   try {
@@ -48,6 +64,15 @@ export async function addPlace(place: HistoricalPlace) {
     return docId;
   } catch (error) {
     console.error("Error adding place:", error);
+    throw error;
+  }
+}
+
+export async function deletePlace(id: string) {
+  try {
+    await deleteDoc(doc(db, PLACES_COLLECTION, id));
+  } catch (error) {
+    console.error("Error deleting place:", error);
     throw error;
   }
 }

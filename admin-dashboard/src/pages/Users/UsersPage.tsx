@@ -109,41 +109,45 @@ export default function UsersPage() {
           </div>
         </div>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Profile</th>
-              <th>Name</th>
-              <th>Username</th>
-              <th>Join Date</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginated.map(user => (
-              <tr key={user.id}>
-                <td>
-                  <Avatar name={user.name} avatarUrl={user.avatarUrl} initials={user.initials} color={user.color} size="md" />
-                </td>
-                <td>
-                  <div style={{ fontWeight: 600, fontSize: 13.5 }}>{user.name}</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{user.email}</div>
-                </td>
-                <td style={{ color: 'var(--primary)', fontWeight: 500, fontSize: 13 }}>@{user.username}</td>
-                <td style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
-                  {format(new Date(user.joinDate), 'MMM dd, yyyy')}
-                </td>
-                <td><Badge status={user.status} /></td>
-                <td>
-                  <button className="btn-icon" title="More actions">
-                    <MoreHorizontal size={15} />
-                  </button>
-                </td>
+        {isLoading ? (
+          <p style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>Loading users…</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>Profile</th>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Join Date</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {paginated.map(user => (
+                <tr key={user.id}>
+                  <td>
+                    <Avatar name={user.name} avatarUrl={user.avatarUrl} initials={user.initials} color={user.color} size="md" />
+                  </td>
+                  <td>
+                    <div style={{ fontWeight: 600, fontSize: 13.5 }}>{user.name}</div>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{user.email}</div>
+                  </td>
+                  <td style={{ color: 'var(--primary)', fontWeight: 500, fontSize: 13 }}>@{user.username}</td>
+                  <td style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
+                    {format(new Date(user.joinDate), 'MMM dd, yyyy')}
+                  </td>
+                  <td><Badge status={user.status} /></td>
+                  <td>
+                    <button className="btn-icon" title="More actions">
+                      <MoreHorizontal size={15} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
 
         <div className="table-footer">
           <span className="table-footer-text">Page {page} of {totalPages}</span>
