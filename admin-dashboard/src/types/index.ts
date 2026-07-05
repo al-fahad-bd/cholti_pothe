@@ -32,6 +32,7 @@ export interface HistoricalPlace {
   descriptionBn: string;
   descriptionEn?: string;
   district: string;
+  districtBn?: string;
   division: string;
   country: string;
   location: string; // human-readable (English)
@@ -39,6 +40,7 @@ export interface HistoricalPlace {
   latitude: number;
   longitude: number;
   category: PlaceCategory;
+  categoryBn?: string;
   historicalImportance: string; // English
   historicalImportanceBn?: string; // Bangla
   constructionYear: string; // Bangla
@@ -49,6 +51,7 @@ export interface HistoricalPlace {
   sourceReferences: string[];
   status: PlaceStatus;
   tags: string[];
+  tagsBn?: string[];
   createdAt: string;
   updatedAt: string;
 }

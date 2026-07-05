@@ -30,6 +30,100 @@ const DISTRICTS = [
   'Noakhali', 'Pabna', 'Panchagarh', 'Patuakhali', 'Pirojpur', 'Rajbari', 'Rajshahi', 'Rangamati', 'Rangpur',
   'Satkhira', 'Shariatpur', 'Sherpur', 'Sirajganj', 'Sunamganj', 'Sylhet', 'Tangail', 'Thakurgaon'
 ].sort((a, b) => a.localeCompare(b));
+
+const DISTRICT_BN_MAP: Record<string, string> = {
+  Bagerhat: 'বাগেরহাট',
+  Bandarban: 'বান্দরবান',
+  Barguna: 'বরগুনা',
+  Barisal: 'বরিশাল',
+  Bhola: 'ভোলা',
+  Bogra: 'বগুড়া',
+  Brahmanbaria: 'ব্রাহ্মণবাড়িয়া',
+  Chandpur: 'চাঁদপুর',
+  'Chapai Nawabganj': 'চাঁপাইনবাবগঞ্জ',
+  Chittagong: 'চট্টগ্রাম',
+  "Cox's Bazar": 'কক্সবাজার',
+  Comilla: 'কুমিল্লা',
+  Dhaka: 'ঢাকা',
+  Dinajpur: 'দিনাজপুর',
+  Faridpur: 'ফরিদপুর',
+  Feni: 'ফেনী',
+  Gaibandha: 'গাইবান্ধা',
+  Gazipur: 'গাজীপুর',
+  Gopalganj: 'গোপালগঞ্জ',
+  Habiganj: 'হবিগঞ্জ',
+  Jamalpur: 'জামালপুর',
+  Jessore: 'যশোর',
+  Jhalokati: 'ঝালকাঠি',
+  Jhenaidah: 'ঝিনাইদহ',
+  Joypurhat: 'জয়পুরহাট',
+  Khagrachhari: 'খাগড়াছড়ি',
+  Khulna: 'খুলনা',
+  Kishoreganj: 'কিশোরগঞ্জ',
+  Kurigram: 'কুড়িগ্রাম',
+  Kushtia: 'কুষ্টিয়া',
+  Lakshmipur: 'লক্ষ্মীপুর',
+  Lalmonirhat: 'লালমনিরহাট',
+  Madaripur: 'মাদারীপুর',
+  Magura: 'মাগুরা',
+  Manikganj: 'মানিকগঞ্জ',
+  Meherpur: 'মেহেরপুর',
+  Moulvibazar: 'মৌলভীবাজার',
+  Munshiganj: 'মুন্সিগঞ্জ',
+  Mymensingh: 'ময়মনসিংহ',
+  Naogaon: 'নওগাঁ',
+  Narail: 'নড়াইল',
+  Narayanganj: 'নারায়ণগঞ্জ',
+  Narsingdi: 'নরসিংদী',
+  Natore: 'নাটোর',
+  Netrakona: 'নেত্রকোনা',
+  Nilphamari: 'নীলফামারী',
+  Noakhali: 'নোয়াখালী',
+  Pabna: 'পাবনা',
+  Panchagarh: 'পঞ্চগড়',
+  Patuakhali: 'পটুয়াখালী',
+  Pirojpur: 'পিরোজপুর',
+  Rajbari: 'রাজবাড়ী',
+  Rajshahi: 'রাজশাহী',
+  Rangamati: 'রাঙামাটি',
+  Rangpur: 'রংপুর',
+  Satkhira: 'সাতক্ষীরা',
+  Shariatpur: 'শরীয়তপুর',
+  Sherpur: 'শেরপুর',
+  Sirajganj: 'সিরাজগঞ্জ',
+  Sunamganj: 'সুনামগঞ্জ',
+  Sylhet: 'সিলেট',
+  Tangail: 'টাঙ্গাইল',
+  Thakurgaon: 'ঠাকুরগাঁও',
+};
+
+const CATEGORY_BN_MAP: Record<string, string> = {
+  Mosque: 'মসজিদ',
+  Fort: 'কেল্লা',
+  Palace: 'প্রাসাদ',
+  Temple: 'মন্দির',
+  Church: 'গির্জা',
+  'Archaeological Site': 'প্রত্নতাত্ত্বিক স্থান',
+  Monument: 'স্মৃতিস্তম্ভ',
+  Museum: 'জাদুঘর',
+  Landmark: 'ল্যান্ডমার্ক',
+  Artifact: 'নিদর্শন',
+  Nature: 'প্রকৃতি',
+  'Historical Site': 'ঐতিহাসিক স্থান',
+};
+
+const TAG_BN_MAP: Record<string, string> = {
+  'UNESCO Site': 'ইউনেস্কো সাইট',
+  'War Memorial': 'যুদ্ধস্মারক',
+  'Architectural Heritage': 'স্থাপত্য ঐতিহ্য',
+  'Mughal Era': 'মুঘল যুগ',
+  'British Colonial': 'ব্রিটিশ ঔপনিবেশিক',
+  'Pala Dynasty': 'পাল রাজবংশ',
+  Buddhist: 'বৌদ্ধ',
+  Islamic: 'ইসলামিক',
+  Hindu: 'হিন্দু',
+  Archaeological: 'প্রত্নতাত্ত্বিক',
+};
 const DEFAULT_LAT = 23.7275;
 const DEFAULT_LNG = 90.4019;
 
@@ -75,6 +169,9 @@ export default function AddEditPlaceForm() {
   const [archivalPhotoPreview, setArchivalPhotoPreview] = useState<string | null>(null);
   const [modernPhotoPreview, setModernPhotoPreview] = useState<string | null>(null);
   const [loadedPlace, setLoadedPlace] = useState<any>(null);
+  const [locationSearch, setLocationSearch] = useState('');
+  const [locationResults, setLocationResults] = useState<Array<{ display_name: string; lat: string; lon: string }>>([]);
+  const [isSearchingLocation, setIsSearchingLocation] = useState(false);
 
   const { register, handleSubmit, trigger, reset, watch, setValue, formState: { errors } } = useForm({
     defaultValues: {
@@ -197,12 +294,17 @@ export default function AddEditPlaceForm() {
       toast.loading('Saving to database...', { id: 'save' });
 
       // 2. Build the document to save to Firebase
+      const selectedDistrictBn = DISTRICT_BN_MAP[data.district] || data.district;
+      const selectedCategoryBn = CATEGORY_BN_MAP[data.category] || data.category;
+      const selectedTagsBn = selectedTags.map((tag) => TAG_BN_MAP[tag] || tag);
+
       const placeToSave: any = {
         name: data.nameBn,
         nameEn: data.nameEn,
         descriptionBn: data.descriptionBn,
         descriptionEn: data.descriptionEn,
         district: data.district,
+        districtBn: selectedDistrictBn,
         division: data.division,
         country: 'Bangladesh',
         location: data.locationEn,
@@ -210,6 +312,7 @@ export default function AddEditPlaceForm() {
         latitude: parseFloat(data.latitude),
         longitude: parseFloat(data.longitude),
         category: data.category,
+        categoryBn: selectedCategoryBn,
         historicalImportance: data.historicalImportance,
         historicalImportanceBn: data.historicalImportanceBn,
         constructionYear: data.constructionYear,
@@ -220,6 +323,7 @@ export default function AddEditPlaceForm() {
         sourceReferences: loadedPlace?.sourceReferences || [],
         status: loadedPlace?.status || 'verified',
         tags: selectedTags,
+        tagsBn: selectedTagsBn,
         createdAt: loadedPlace?.createdAt || new Date().toISOString(),
       };
 
@@ -306,6 +410,46 @@ export default function AddEditPlaceForm() {
     setValue('latitude', lat.toFixed(6), { shouldValidate: true, shouldDirty: true });
     setValue('longitude', lng.toFixed(6), { shouldValidate: true, shouldDirty: true });
   };
+
+  useEffect(() => {
+    const query = locationSearch.trim();
+    if (query.length < 3) {
+      setLocationResults([]);
+      setIsSearchingLocation(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(async () => {
+      try {
+        setIsSearchingLocation(true);
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=bd&q=${encodeURIComponent(query)}`,
+          {
+            signal: controller.signal,
+            headers: {
+              Accept: 'application/json',
+            },
+          }
+        );
+        if (!response.ok) throw new Error('Failed to fetch locations');
+        const results = await response.json();
+        setLocationResults(Array.isArray(results) ? results : []);
+      } catch (error: any) {
+        if (error?.name !== 'AbortError') {
+          console.error(error);
+          setLocationResults([]);
+        }
+      } finally {
+        setIsSearchingLocation(false);
+      }
+    }, 350);
+
+    return () => {
+      controller.abort();
+      clearTimeout(timeoutId);
+    };
+  }, [locationSearch]);
 
   return (
     <div>
@@ -401,9 +545,69 @@ export default function AddEditPlaceForm() {
               <div className="form-section-icon"><MapPin size={14} /></div>
               Location Geometry
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 200px', gap: 16 }}>
+            <div className="form-group" style={{ marginBottom: 14, position: 'relative', zIndex: 1200 }}>
+              <label className="form-label">Search Location</label>
+              <input
+                value={locationSearch}
+                onChange={(e) => setLocationSearch(e.target.value)}
+                className="form-input"
+                placeholder="Search place/address (e.g. Lalbagh Fort, Dhaka)"
+              />
+              {(isSearchingLocation || locationResults.length > 0) && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 4px)',
+                    left: 0,
+                    right: 0,
+                    background: '#fff',
+                    border: '1px solid var(--border)',
+                    borderRadius: 'var(--radius)',
+                    maxHeight: 240,
+                    overflowY: 'auto',
+                    zIndex: 1300,
+                    boxShadow: 'var(--shadow-lg)',
+                  }}
+                >
+                  {isSearchingLocation ? (
+                    <div style={{ padding: '10px 12px', fontSize: 12, color: 'var(--text-muted)' }}>Searching...</div>
+                  ) : (
+                    locationResults.map((result) => (
+                      <button
+                        key={`${result.lat}-${result.lon}-${result.display_name}`}
+                        type="button"
+                        onClick={() => {
+                          const lat = Number.parseFloat(result.lat);
+                          const lng = Number.parseFloat(result.lon);
+                          if (Number.isFinite(lat) && Number.isFinite(lng)) {
+                            handleMapPick(lat, lng);
+                            setValue('locationEn', result.display_name, { shouldValidate: true, shouldDirty: true });
+                          }
+                          setLocationSearch(result.display_name);
+                          setLocationResults([]);
+                        }}
+                        style={{
+                          width: '100%',
+                          textAlign: 'left',
+                          background: 'transparent',
+                          border: 'none',
+                          borderBottom: '1px solid var(--border-light)',
+                          padding: '10px 12px',
+                          cursor: 'pointer',
+                          fontSize: 12.5,
+                          color: 'var(--text-secondary)',
+                        }}
+                      >
+                        {result.display_name}
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: 16, alignItems: 'stretch' }}>
               <div>
-                <div style={{ borderRadius: 'var(--radius-lg)', height: 220, overflow: 'hidden', border: '1px solid var(--border)' }}>
+                <div style={{ borderRadius: 'var(--radius-lg)', height: 'clamp(320px, 45vh, 520px)', overflow: 'hidden', border: '1px solid var(--border)', position: 'relative', zIndex: 1 }}>
                   <MapContainer
                     center={markerPosition}
                     zoom={13}
