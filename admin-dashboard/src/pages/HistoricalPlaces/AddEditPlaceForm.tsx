@@ -15,7 +15,7 @@ import { addPlace, getPlaceById } from '../../services/placesService';
 const STEPS = [
   { label: 'General Info', icon: <Info size={14} /> },
   { label: 'Geometry', icon: <MapPin size={14} /> },
-  { label: 'Visual History', icon: <ImageIcon size={14} /> },
+  { label: 'Media & Condition', icon: <ImageIcon size={14} /> },
   { label: 'Narrative', icon: <BookOpen size={14} /> },
 ];
 
@@ -168,6 +168,10 @@ export default function AddEditPlaceForm() {
   const [modernPhotoFile, setModernPhotoFile] = useState<File | null>(null);
   const [archivalPhotoPreview, setArchivalPhotoPreview] = useState<string | null>(null);
   const [modernPhotoPreview, setModernPhotoPreview] = useState<string | null>(null);
+  const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [audioPreviewUrl, setAudioPreviewUrl] = useState<string | null>(null);
+  const [audioFileName, setAudioFileName] = useState<string>('');
+  const [galleryItems, setGalleryItems] = useState<Array<{ url: string; file?: File; isExisting?: boolean }>>([]);
   const [loadedPlace, setLoadedPlace] = useState<any>(null);
   const [locationSearch, setLocationSearch] = useState('');
   const [locationResults, setLocationResults] = useState<Array<{ display_name: string; lat: string; lon: string }>>([]);
@@ -215,6 +219,13 @@ export default function AddEditPlaceForm() {
             if (archivalImg) {
               setArchivalPhotoPreview(archivalImg.url);
             }
+            if (place.audioGuideUrl) {
+              setAudioPreviewUrl(place.audioGuideUrl);
+              setAudioFileName(place.audioGuideName || 'Existing audio guide');
+            }
+            if (Array.isArray(place.galleryImages)) {
+              setGalleryItems(place.galleryImages.map((url: string) => ({ url, isExisting: true })));
+            }
 
             reset({
               nameBn: place.name || '',
@@ -254,21 +265,32 @@ export default function AddEditPlaceForm() {
     setSelectedTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]);
   };
 
-  const handleFileUpload = (type: 'archival' | 'modern') => {
+  const handleFileUpload = (type: 'archival' | 'modern' | 'audio' | 'gallery') => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = 'image/*';
+    input.accept = type === 'audio' ? 'audio/*' : 'image/*';
+    if (type === 'gallery') input.multiple = true;
     input.onchange = (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
-      if (file) {
-        // Just save to state and preview locally. DO NOT UPLOAD YET.
+      const files = Array.from((e.target as HTMLInputElement).files || []);
+      if (files.length > 0) {
+        if (type === 'gallery') {
+          const nextItems = files.map((file) => ({ url: URL.createObjectURL(file), file }));
+          setGalleryItems((prev) => [...prev, ...nextItems]);
+          return;
+        }
+
+        const file = files[0];
         const previewUrl = URL.createObjectURL(file);
         if (type === 'archival') {
           setArchivalPhotoFile(file);
           setArchivalPhotoPreview(previewUrl);
-        } else {
+        } else if (type === 'modern') {
           setModernPhotoFile(file);
           setModernPhotoPreview(previewUrl);
+        } else if (type === 'audio') {
+          setAudioFile(file);
+          setAudioPreviewUrl(previewUrl);
+          setAudioFileName(file.name);
         }
       }
     };
@@ -280,6 +302,8 @@ export default function AddEditPlaceForm() {
     try {
       let modernUrl = null;
       let archivalUrl = null;
+      let audioGuideUrl = loadedPlace?.audioGuideUrl || null;
+      let audioGuideName = loadedPlace?.audioGuideName || '';
 
       // 1. Upload photos to Cloudflare R2 FIRST if they were selected
       if (modernPhotoFile) {
@@ -289,6 +313,24 @@ export default function AddEditPlaceForm() {
       if (archivalPhotoFile) {
         toast.loading('Uploading archival photo...', { id: 'save' });
         archivalUrl = await uploadFileToR2(archivalPhotoFile, 'places');
+      }
+      if (audioFile) {
+        toast.loading('Uploading audio guide...', { id: 'save' });
+        audioGuideUrl = await uploadFileToR2(audioFile, 'places');
+        audioGuideName = audioFile.name;
+      }
+
+      let galleryImages: string[] = [];
+      if (galleryItems.length > 0) {
+        toast.loading('Uploading gallery images...', { id: 'save' });
+        for (const item of galleryItems) {
+          if (item.file) {
+            const uploadedUrl = await uploadFileToR2(item.file, 'places');
+            galleryImages.push(uploadedUrl);
+          } else {
+            galleryImages.push(item.url);
+          }
+        }
       }
 
       toast.loading('Saving to database...', { id: 'save' });
@@ -324,6 +366,9 @@ export default function AddEditPlaceForm() {
         status: loadedPlace?.status || 'verified',
         tags: selectedTags,
         tagsBn: selectedTagsBn,
+        audioGuideUrl,
+        audioGuideName,
+        galleryImages,
         createdAt: loadedPlace?.createdAt || new Date().toISOString(),
       };
 
@@ -667,7 +712,7 @@ export default function AddEditPlaceForm() {
           <div className="form-section">
             <div className="form-section-header">
               <div className="form-section-icon"><ImageIcon size={14} /></div>
-              Visual History Comparison
+              Media & Condition
             </div>
             <div className="form-grid-2">
               <div>
@@ -713,6 +758,57 @@ export default function AddEditPlaceForm() {
                     {errors.conditionNotesEn && <span style={{ color: 'var(--danger)', fontSize: 10.5 }}>{errors.conditionNotesEn.message as string}</span>}
                   </div>
                 </div>
+              </div>
+            </div>
+            <div className="form-grid-2" style={{ marginTop: 16 }}>
+              <div>
+                <div style={{ textAlign: 'left', marginBottom: 10, fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>Audio Guide (Optional)</div>
+                <div className="upload-zone" onClick={() => handleFileUpload('audio')} style={{ padding: '18px 16px' }}>
+                  <div className="upload-zone-text">Click to upload audio</div>
+                  <div className="upload-zone-sub">MP3, WAV, M4A supported</div>
+                </div>
+                {audioPreviewUrl && (
+                  <div style={{ marginTop: 10 }}>
+                    <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 6 }}>{audioFileName}</div>
+                    <audio controls src={audioPreviewUrl} style={{ width: '100%' }} />
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ marginTop: 8 }}
+                      onClick={() => {
+                        setAudioFile(null);
+                        setAudioPreviewUrl(null);
+                        setAudioFileName('');
+                      }}
+                    >
+                      Remove Audio
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div>
+                <div style={{ textAlign: 'left', marginBottom: 10, fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>Additional Images (Optional)</div>
+                <div className="upload-zone" onClick={() => handleFileUpload('gallery')} style={{ padding: '18px 16px' }}>
+                  <div className="upload-zone-text">Click to add more images</div>
+                  <div className="upload-zone-sub">You can select multiple files</div>
+                </div>
+                {galleryItems.length > 0 && (
+                  <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+                    {galleryItems.map((item, idx) => (
+                      <div key={`${item.url}-${idx}`} style={{ position: 'relative' }}>
+                        <img src={item.url} alt={`Gallery ${idx + 1}`} style={{ width: '100%', height: 82, objectFit: 'cover', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }} />
+                        <button
+                          type="button"
+                          className="btn-icon"
+                          style={{ position: 'absolute', top: 4, right: 4, background: 'rgba(0,0,0,0.55)', color: '#fff', border: 'none' }}
+                          onClick={() => setGalleryItems((prev) => prev.filter((_, i) => i !== idx))}
+                        >
+                          <X size={11} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
             {photoError && (

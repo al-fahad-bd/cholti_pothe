@@ -52,6 +52,9 @@ export interface HistoricalPlace {
   status: PlaceStatus;
   tags: string[];
   tagsBn?: string[];
+  audioGuideUrl?: string;
+  audioGuideName?: string;
+  galleryImages?: string[];
   createdAt: string;
   updatedAt: string;
 }
