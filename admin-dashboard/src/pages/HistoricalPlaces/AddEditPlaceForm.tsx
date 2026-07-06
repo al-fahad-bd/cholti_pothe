@@ -162,7 +162,7 @@ export default function AddEditPlaceForm() {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [tagError, setTagError] = useState<string | null>(null);
-  
+
   // Store the raw File object to upload later, and the object URL for local preview
   const [archivalPhotoFile, setArchivalPhotoFile] = useState<File | null>(null);
   const [modernPhotoFile, setModernPhotoFile] = useState<File | null>(null);
@@ -210,7 +210,7 @@ export default function AddEditPlaceForm() {
           if (place) {
             setLoadedPlace(place);
             setSelectedTags(place.tags || []);
-            
+
             const modernImg = place.images?.find(img => img.type === 'modern');
             if (modernImg) {
               setModernPhotoPreview(modernImg.url);
@@ -316,7 +316,7 @@ export default function AddEditPlaceForm() {
       }
       if (audioFile) {
         toast.loading('Uploading audio guide...', { id: 'save' });
-        audioGuideUrl = await uploadFileToR2(audioFile, 'places');
+        audioGuideUrl = await uploadFileToR2(audioFile, 'place-audio');
         audioGuideName = audioFile.name;
       }
 
@@ -388,8 +388,8 @@ export default function AddEditPlaceForm() {
       if (archivalUrl) {
         placeToSave.images.push({ id: (Date.now() + 1).toString(), url: archivalUrl, type: 'archival', year: data.archivalYear, yearEn: data.archivalYearEn });
       } else if (isEdit && archivalPhotoPreview) {
-        placeToSave.images.push(originalArchivalImage && originalArchivalImage.url === archivalPhotoPreview 
-          ? { ...originalArchivalImage, year: data.archivalYear, yearEn: data.archivalYearEn } 
+        placeToSave.images.push(originalArchivalImage && originalArchivalImage.url === archivalPhotoPreview
+          ? { ...originalArchivalImage, year: data.archivalYear, yearEn: data.archivalYearEn }
           : { id: (Date.now() + 1).toString(), url: archivalPhotoPreview, type: 'archival', year: data.archivalYear, yearEn: data.archivalYearEn });
       }
 

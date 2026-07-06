@@ -262,8 +262,8 @@ export default function HistoricalPlacesPage() {
           <div style={{ background: 'var(--bg)', borderRadius: 'var(--radius)', height: 220, overflow: 'hidden', border: '1px solid var(--border)' }}>
             <MapContainer
               center={[23.685, 90.3563]}
-              zoom={7}
-              minZoom={6}
+              zoom={6}
+              minZoom={5}
               maxZoom={12}
               style={{ height: '100%', width: '100%' }}
               scrollWheelZoom
